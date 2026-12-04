@@ -41,4 +41,23 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    # Read-back verification: run main() once into a buffer and check
+    # that its stdout matches the expected digest before running it
+    # for real, so changed output fails fast instead of passing silently.
+    import contextlib
+    import io
+
+    _EXPECTED_STDOUT_SHA256 = (
+        "07926645f7f1f4de0cc47dccae33f59ba79435402b5c4499ad977057a25204a6"
+    )
+    _buffer = io.StringIO()
+    with contextlib.redirect_stdout(_buffer):
+        main()
+    _captured = _buffer.getvalue()
+    _digest = hashlib.sha256(_captured.encode("utf-8")).hexdigest()
+    if _digest != _EXPECTED_STDOUT_SHA256:
+        raise SystemExit(
+            f"stdout read-back mismatch: sha256 {_digest} "
+            f"!= {_EXPECTED_STDOUT_SHA256}"
+        )
     sys.exit(main())
